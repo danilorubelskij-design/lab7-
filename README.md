@@ -96,3 +96,18 @@
 | 413 | файл більший за допустимий розмір |
 
 Формат помилки: `{ "error": { "code", "message" } }`.
+## Тестування в Postman
+
+Колекція — файл `collection.json` у корені репозиторію. Адреса сервера зберігається в змінній колекції `baseUrl` (за замовчуванням `http://localhost:3000`), тому в запитах вона не повторюється.
+
+1. Запустити сервіс: `docker compose up`.
+2. У Postman: **Import** → `collection.json`.
+3. Для запитів із файлами відкрити **Settings → Working directory** і вказати корінь репозиторію: файли для завантаження лежать у `postman/` (`photo.png`, `not-image.txt`).
+4. Для запитів 413 (файл понад 5 МБ) створити завеликий файл, який не зберігається в git:
+   ```bash
+   head -c 6000000 /dev/zero > postman/big-photo.bin
+   ```
+   У PowerShell: `fsutil file createnew postman\big-photo.bin 6000000`.
+5. Запустити колекцію через **Run collection** зверху вниз: ідентифікатори створених речей запити зберігають у змінних `itemId` та `itemNoPhotoId`, а наприкінці колекції тестові речі видаляються.
+
+Файл у запиті Postman вибирається полем типу **File** у `form-data` (поле `photo`).
