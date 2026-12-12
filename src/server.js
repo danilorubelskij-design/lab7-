@@ -1,5 +1,5 @@
 import { Command, InvalidArgumentError } from 'commander';
-import express from 'express';
+import { createApp } from './app.js';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import pool from './db.js';
@@ -38,7 +38,7 @@ try {
   process.exit(1);
 }
 
-const app = express();
+const app = createApp({ photosDir });
 
 app.listen(options.port, options.host, (error) => {
   if (error) throw error;
