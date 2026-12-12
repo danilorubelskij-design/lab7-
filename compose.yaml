@@ -1,0 +1,22 @@
+name: inventory-service
+
+services:
+  app:
+    build: .
+    command:
+      - node
+      - src/server.js
+      - --host
+      - ${APP_HOST}
+      - --port
+      - ${APP_PORT}
+      - --photos-dir
+      - ${PHOTOS_DIR}
+    env_file: .env
+    ports:
+      - "${APP_PORT}:${APP_PORT}"
+    volumes:
+      - photos:${PHOTOS_DIR}
+
+volumes:
+  photos:
