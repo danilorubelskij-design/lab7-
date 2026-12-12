@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Inventory Search</title>
+</head>
+<body>
+
+  <h2>Inventory Search</h2>
+
+  <form method="post" action="/search" enctype="application/x-www-form-urlencoded">
+    <label for="id">Item ID:</label><br>
+    <input type="text" id="id" name="id"><br><br>
+    <input type="checkbox" id="includePhoto" name="includePhoto">
+    <label for="includePhoto">Include photo link</label><br><br>
+    <button type="submit">Search</button>
+  </form>
+
+</body>
+</html>
