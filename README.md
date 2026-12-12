@@ -54,12 +54,12 @@
 |---|---|---|---|---|---|
 | 1 | Форма реєстрації | `GET /forms/register` | — | 200 `text/html` | — |
 | 2 | Форма пошуку | `GET /forms/search` | — | 200 `text/html` | — |
-| 3 | Зареєструвати річ | `POST /items` | `multipart/form-data`: `name`*, `description`, `photo` | 201 `application/json` + `Location: /items/{id}` | 400, 413, 415 |
+| 3 | Зареєструвати річ | `POST /items` | `multipart/form-data`: `name`*, `description`, `photo` | 201 `application/json` + `Location: /items/{id}` | 400, 413 |
 | 4 | Список речей | `GET /items` | — | 200 `application/json` | — |
 | 5 | Одна річ | `GET /items/{id}` | — | 200 `application/json` | 400, 404 |
 | 6 | Змінити назву/опис | `PATCH /items/{id}` | `application/json`: `name`, `description` | 200 `application/json` | 400, 404 |
 | 7 | Отримати фото | `GET /items/{id}/photo` | — | 200 `image/*` | 400, 404 |
-| 8 | Замінити фото | `PUT /items/{id}/photo` | `multipart/form-data`: `photo`* | 204 | 400, 404, 413, 415 |
+| 8 | Замінити фото | `PUT /items/{id}/photo` | `multipart/form-data`: `photo`* | 204 | 400, 404, 413 |
 | 9 | Видалити річ | `DELETE /items/{id}` | — | 204 | 400, 404 |
 | 10 | Пошук за id | `POST /search` | `application/x-www-form-urlencoded`: `id`*, `includePhoto` | 200 `application/json` | 400, 404 |
 | 11 | Документація | `GET /api-docs` | — | 200 `text/html` | — |
@@ -90,10 +90,9 @@
 | 200 | успішне читання, зміна, пошук |
 | 201 | річ створено; заголовок `Location: /items/{id}` |
 | 204 | фото замінено або річ видалено; тіла відповіді немає |
-| 400 | немає `name` чи `id`, `id` не число, порожній `photo` при заміні, некоректний JSON |
-| 404 | речі з таким `id` немає, або в речі немає фото (`error.code` розрізняє ці випадки) |
+| 400 | немає `name` чи `id`, `id` не число, порожній `photo` при заміні, файл не є зображенням, некоректний JSON |
+| 404 | речі з таким `id` немає, в речі немає фото або шлях не існує (`error.code`: `NOT_FOUND`, `PHOTO_NOT_FOUND`, `ROUTE_NOT_FOUND`) |
 | 405 | шлях існує, але метод не підтримується; заголовок `Allow` перелічує дозволені методи |
 | 413 | файл більший за допустимий розмір |
-| 415 | завантажений файл не є зображенням |
 
 Формат помилки: `{ "error": { "code", "message" } }`.
