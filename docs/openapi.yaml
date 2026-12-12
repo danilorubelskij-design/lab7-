@@ -1,0 +1,356 @@
+openapi: 3.0.3
+info:
+  title: Сервіс інвентаризації
+  description: Облік речей (назва, опис, фото). Лабораторна робота 7.
+  version: 1.0.0
+
+servers:
+  - url: /
+
+tags:
+  - name: items
+    description: Речі
+  - name: photo
+    description: Фото речі (підресурс)
+  - name: search
+    description: Пошук за ідентифікатором
+  - name: forms
+    description: HTML-форми
+
+paths:
+  /forms/register:
+    get:
+      tags: [forms]
+      summary: Форма реєстрації речі
+      responses:
+        '200':
+          description: HTML-сторінка з формою
+          content:
+            text/html:
+              schema:
+                type: string
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+
+  /forms/search:
+    get:
+      tags: [forms]
+      summary: Форма пошуку речі
+      responses:
+        '200':
+          description: HTML-сторінка з формою
+          content:
+            text/html:
+              schema:
+                type: string
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+
+  /items:
+    get:
+      tags: [items]
+      summary: Список усіх речей
+      responses:
+        '200':
+          description: Масив речей
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Item'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+    post:
+      tags: [items]
+      summary: Зареєструвати річ
+      description: Фото необов'язкове. Файл перевіряється за вмістом (JPEG, PNG, GIF, WebP), максимум 5 МБ.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 255
+                description:
+                  type: string
+                  maxLength: 5000
+                photo:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          description: Річ створено
+          headers:
+            Location:
+              description: Адреса створеної речі
+              schema:
+                type: string
+                example: /items/1
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Item'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+
+  /items/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ItemId'
+    get:
+      tags: [items]
+      summary: Інформація про одну річ
+      responses:
+        '200':
+          description: Річ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Item'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+    patch:
+      tags: [items]
+      summary: Змінити назву та/або опис
+      description: Потрібно передати хоча б одне поле. Поля, яких немає в тілі, не змінюються.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 255
+                description:
+                  type: string
+                  maxLength: 5000
+      responses:
+        '200':
+          description: Оновлена річ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Item'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+    delete:
+      tags: [items]
+      summary: Видалити річ разом з файлом фото
+      responses:
+        '204':
+          description: Річ видалено
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+
+  /items/{id}/photo:
+    parameters:
+      - $ref: '#/components/parameters/ItemId'
+    get:
+      tags: [photo]
+      summary: Отримати фото речі
+      description: Браузер показує відповідь як зображення. Якщо речі або фото немає, повертається 404 із різними кодами помилки (NOT_FOUND, PHOTO_NOT_FOUND).
+      responses:
+        '200':
+          description: Файл зображення
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/gif:
+              schema:
+                type: string
+                format: binary
+            image/webp:
+              schema:
+                type: string
+                format: binary
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+    put:
+      tags: [photo]
+      summary: Замінити фото речі
+      description: Старий файл видаляється. Файл перевіряється за вмістом (JPEG, PNG, GIF, WebP), максимум 5 МБ.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [photo]
+              properties:
+                photo:
+                  type: string
+                  format: binary
+      responses:
+        '204':
+          description: Фото замінено
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+
+  /search:
+    post:
+      tags: [search]
+      summary: Знайти річ за ідентифікатором
+      description: Поле includePhoto прийшло з прапорця форми. Увімкнений прапорець надсилається як "on", вимкнений не надсилається взагалі.
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [id]
+              properties:
+                id:
+                  type: integer
+                  minimum: 1
+                includePhoto:
+                  type: string
+                  enum: [on]
+                  description: Додати посилання на фото (photoUrl) до результату
+      responses:
+        '200':
+          description: Річ. Поле photoUrl є лише коли includePhoto=on.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Item'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+
+  /api-docs/:
+    get:
+      tags: [forms]
+      summary: Ця документація (Swagger UI)
+      responses:
+        '200':
+          description: HTML-сторінка Swagger UI
+          content:
+            text/html:
+              schema:
+                type: string
+
+components:
+  parameters:
+    ItemId:
+      name: id
+      in: path
+      required: true
+      description: Ідентифікатор речі (додатне ціле число)
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 2147483647
+
+  schemas:
+    Item:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Ноутбук
+        description:
+          type: string
+          example: Dell, кафедра
+        photoUrl:
+          type: string
+          nullable: true
+          example: /items/1/photo
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              example: NOT_FOUND
+            message:
+              type: string
+              example: Річ з id 5 не знайдено
+
+  responses:
+    BadRequest:
+      description: Некоректний запит (немає обов'язкового поля, неправильний id, файл не є зображенням, некоректний JSON)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Речі немає або в речі немає фото
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    PayloadTooLarge:
+      description: Файл або тіло запиту завелике
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    MethodNotAllowed:
+      description: Шлях існує, але метод не підтримується
+      headers:
+        Allow:
+          description: Дозволені методи
+          schema:
+            type: string
+            example: GET, POST
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
