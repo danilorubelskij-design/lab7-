@@ -15,11 +15,15 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+      
 
   app:
     build: .
     command:
-      - node
+      - npx
+      - nodemon
+      - -L
+      - --inspect=0.0.0.0:9229
       - src/server.js
       - --host
       - ${APP_HOST}
@@ -30,11 +34,15 @@ services:
     env_file: .env
     ports:
       - "${APP_PORT}:${APP_PORT}"
+      - "9229:9229"
     volumes:
+      - ./:/app
+      - /app/node_modules
       - photos:${PHOTOS_DIR}
     depends_on:
       db:
-        condition: service_healthy
+       condition: service_healthy
+
 
 volumes:
   pgdata:
