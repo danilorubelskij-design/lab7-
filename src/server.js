@@ -2,6 +2,7 @@ import { Command, InvalidArgumentError } from 'commander';
 import express from 'express';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
+import pool from './db.js';
 
 // Перевірка порту: commander викличе цю функцію для значення --port
 function parsePort(value) {
@@ -27,6 +28,15 @@ const options = program.opts(); // { host, port, photosDir }
 // Створюємо директорію для фото, якщо її ще немає
 const photosDir = path.resolve(options.photosDir);
 mkdirSync(photosDir, { recursive: true });
+
+// Перевіряємо підключення до бази ДО старту сервера
+try {
+  const result = await pool.query('SELECT count(*)::int AS count FROM items');
+  console.log(`Підключено до бази даних. Речей у таблиці: ${result.rows[0].count}`);
+} catch (error) {
+  console.error('Не вдалося підключитися до бази даних:', error.message);
+  process.exit(1);
+}
 
 const app = express();
 
